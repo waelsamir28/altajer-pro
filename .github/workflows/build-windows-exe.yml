@@ -34,23 +34,21 @@ jobs:
           -o publish
 
       - name: Install Inno Setup
-        uses: jrsoftware/setup-inno-setup@v1
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $dir = (Get-ChildItem "C:\Program Files (x86)" -Directory -Filter "Inno Setup*" | Select-Object -First 1).FullName
+          echo "$dir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Build installer
         run: iscc installer/AlTajerPro.iss
 
       - name: Create GitHub release with installer
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: installer-${{ github.run_number }}
-          name: AlTajer Pro Setup ${{ github.run_number }}
-          body: |
-            AlTajer Pro (التاجر برو) — Windows installer.
-
-            - Self-contained, single-file .NET 8 executable (no .NET install required).
-            - Embedded SQLite database, auto-created and auto-repaired on launch.
-            - Start Menu + optional Desktop shortcuts; built-in Repair/Modify/Uninstall.
-          files: installer/Output/AlTajerPro-Setup-*.exe
-          generate_release_notes: false
+        shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $asset = Get-Item installer/Output/AlTajerPro-Setup-*.exe
+          gh release create "installer-${{ github.run_number }}" "$($asset.FullName)" `
+            --title "AlTajer Pro Setup ${{ github.run_number }}" `
+            --notes "AlTajer Pro (التاجر برو) Windows installer.`n`n- Self-contained .NET 8 executable (no .NET install needed).`n- Embedded SQLite database, auto-created and auto-repaired on launch.`n- Start Menu + optional Desktop shortcuts; built-in Repair/Modify/Uninstall."
