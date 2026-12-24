@@ -42,12 +42,12 @@ public sealed class ItemEditorWindow : Window
         FontFamily = new FontFamily("Segoe UI");
         Background = new SolidColorBrush(Color.FromRgb(246, 248, 251));
 
-        ConfigureInputs(item);
+        ConfigureInputs(item, generatedBarcode);
         Content = BuildLayout();
         UpdateBarcodePreview();
     }
 
-    private void ConfigureInputs(Item? item)
+    private void ConfigureInputs(Item? item, string? generatedBarcode)
     {
         ConfigureTextBox(_nameBox);
         ConfigureTextBox(_skuBox, leftToRight: true);
