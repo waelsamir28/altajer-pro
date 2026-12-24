@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -221,7 +222,9 @@ public partial class MainWindow : Window
 
     private string NewInvoiceNumber() => $"SAL-{DateTime.Today:yyyy}-{++_invoiceSequence:D5}";
 
-    private void NewInvoice_Executed(object sender, ExecutedRoutedEventArgs e)
+    private void NewInvoice_Executed(object sender, ExecutedRoutedEventArgs e) => StartNewInvoice();
+
+    private void StartNewInvoice()
     {
         _suppressPaidPrompt = true;
         _overpaymentChoice = null;
@@ -289,13 +292,13 @@ public partial class MainWindow : Window
             MessageBox.Show(this, "تم حفظ الفاتورة وخصم الكميات من المخزون بنجاح.", "تم الحفظ", MessageBoxButton.OK, MessageBoxImage.Information);
             if (printAfterSave)
             {
-                try { Print_Executed(this, new ExecutedRoutedEventArgs(PrintCommand, null)); }
+                try { PrintCurrentInvoice(); }
                 catch (Exception printError)
                 {
                     MessageBox.Show(this, $"تم حفظ الفاتورة، لكن تعذرت طباعتها: {printError.Message}", "تعذر الطباعة", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
-            NewInvoice_Executed(this, new ExecutedRoutedEventArgs(NewInvoiceCommand, null));
+            StartNewInvoice();
             await RefreshItemsAsync();
             _allCustomers = (await _repository.GetCustomersAsync()).ToList();
             RefreshCustomerChoices();
@@ -306,7 +309,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Print_Executed(object sender, ExecutedRoutedEventArgs e)
+    private void Print_Executed(object sender, ExecutedRoutedEventArgs e) => PrintCurrentInvoice();
+
+    private void PrintCurrentInvoice()
     {
         if (InvoiceLines.Count == 0)
         {
@@ -427,7 +432,7 @@ public partial class MainWindow : Window
 
     private async void SavePrint_Click(object sender, RoutedEventArgs e) => await SaveInvoiceAsync(printAfterSave: true);
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => NewInvoice_Executed(sender, new ExecutedRoutedEventArgs(NewInvoiceCommand, null));
+    private void Cancel_Click(object sender, RoutedEventArgs e) => StartNewInvoice();
     private void Notes_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this, "تُحفظ الملاحظات ضمن الفاتورة عند استكمال حقل الملاحظات.", "ملاحظات", MessageBoxButton.OK, MessageBoxImage.Information);
     private void Help_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this, "الدعم الفني: م/ وائل الجمال — 01222355769", "الدعم الفني", MessageBoxButton.OK, MessageBoxImage.Information);
     private void Placeholder_Click(object sender, RoutedEventArgs e) => StatusText.Text = "هذه الشاشة قابلة للتوسعة ضمن وحدات النظام.";
