@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>مُنشئ مفاتيح AlTajerPro</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#121c2d; --line:#27364d; --muted:#93a4bd; --text:#edf4ff; --accent:#67e8c0; --blue:#83aaff; --danger:#ffd58a; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:32px 18px; color:var(--text); background:radial-gradient(ellipse at 12% 5%, #19334a 0, transparent 38%), radial-gradient(ellipse at 95% 90%, #142d36 0, transparent 34%), var(--bg); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; }
+    .shell { width:min(100%,720px); }
+    .brand { display:flex; align-items:center; gap:14px; margin:0 0 20px; }
+    .mark { display:grid; place-items:center; width:48px; height:48px; border:1px solid #398c78; border-radius:15px; color:var(--accent); background:linear-gradient(145deg,#173e3c,#142439); font-weight:900; letter-spacing:-.06em; }
+    .brand h1 { margin:0; font-size:clamp(1.2rem,3vw,1.7rem); }
+    .brand p { margin:4px 0 0; color:var(--muted); font-size:.92rem; }
+    .card { border:1px solid var(--line); border-radius:22px; padding:clamp(20px,5vw,34px); background:linear-gradient(145deg,rgba(21,33,51,.97),rgba(15,25,41,.97)); box-shadow:0 22px 70px #0006; }
+    .field { margin-bottom:21px; }
+    label { display:block; margin-bottom:9px; font-weight:700; font-size:.97rem; }
+    .hint { margin:-3px 0 10px; color:var(--muted); font-size:.84rem; line-height:1.7; }
+    input,select { width:100%; min-height:51px; border:1px solid #344760; border-radius:12px; outline:none; padding:12px 15px; color:var(--text); background:#0d1726; font:inherit; transition:border-color .2s,box-shadow .2s; }
+    input:focus,select:focus { border-color:var(--accent); box-shadow:0 0 0 3px #67e8c022; }
+    input[dir="ltr"] { text-align:left; letter-spacing:.08em; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .row { display:grid; grid-template-columns:1fr auto; gap:10px; }
+    button { min-height:47px; border:1px solid #36506d; border-radius:11px; padding:0 17px; color:var(--text); background:#1a2a40; font:700 .92rem system-ui,sans-serif; cursor:pointer; transition:transform .15s,background .15s,border-color .15s; }
+    button:hover { transform:translateY(-1px); border-color:#5e7ca0; background:#20344f; }
+    button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .primary { width:100%; min-height:53px; border:0; color:#082219; background:linear-gradient(100deg,#79efc8,#7cdce5); font-size:1rem; }
+    .primary:hover { border:0; background:linear-gradient(100deg,#94f5d6,#95ebef); }
+    .output { margin-top:21px; padding:18px; border:1px solid #2d625a; border-radius:14px; background:#0b1c20; }
+    .output-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+    .output-top strong { color:var(--accent); }
+    .output .row { align-items:center; }
+    .output input { color:#c5ffea; border-color:#28544f; }
+    .output button { min-height:43px; }
+    #status { min-height:1.5em; margin:12px 0 0; color:var(--muted); font-size:.88rem; line-height:1.6; }
+    .warning { margin-top:18px; padding:15px 16px; border:1px solid #6d5429; border-radius:13px; color:#ffe3ac; background:#30251455; font-size:.85rem; line-height:1.85; }
+    .warning b { color:var(--danger); }
+    .footer { margin:16px 2px 0; color:#71839c; font-size:.78rem; line-height:1.7; text-align:center; }
+    [hidden] { display:none !important; }
+    @media (max-width:520px) { .row { grid-template-columns:1fr; } .row button { width:100%; } .output-top { align-items:flex-start; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="mark" aria-hidden="true">AT</div>
+      <div><h1>مُنشئ مفاتيح AlTajerPro</h1><p>إنشاء مفتاح تفعيل مرتبط برمز الجهاز</p></div>
+    </header>
+
+    <section class="card" aria-labelledby="form-title">
+      <div class="field">
+        <label id="form-title" for="machineCode">رمز الجهاز</label>
+        <p class="hint">أدخل الرمز الظاهر في التطبيق، بالصيغة xxxx-xxxx-xxxx-xxxx. يمكن إدخاله مع الشرطات أو بدونها.</p>
+        <div class="row">
+          <input id="machineCode" dir="ltr" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="32" placeholder="A1B2-C3D4-E5F6-7890" aria-describedby="status">
+          <button id="copyCode" type="button">نسخ الرمز</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="licenseType">نوع الترخيص</label>
+        <select id="licenseType">
+          <option value="LIFETIME">مدى الحياة</option>
+          <option value="ONE_YEAR">سنة واحدة</option>
+        </select>
+      </div>
+
+      <button class="primary" id="generate" type="button">إنشاء مفتاح التفعيل</button>
+
+      <div class="output" id="outputPanel" hidden>
+        <div class="output-top"><strong id="keyLabel">مفتاح التفعيل</strong><span id="planLabel"></span></div>
+        <div class="row">
+          <input id="activationKey" dir="ltr" type="text" readonly aria-label="مفتاح التفعيل">
+          <button id="copyKey" type="button">نسخ المفتاح</button>
+        </div>
+      </div>
+      <p id="status" role="status" aria-live="polite">أدخل رمز الجهاز ثم اختر نوع الترخيص.</p>
+
+      <aside class="warning"><b>تنبيه أمني مهم:</b> هذا المُنشئ والتطبيق يحتويان على السر المشترك نفسه. لذلك فإن المفاتيح تمثل آلية إخفاء/تحقق بسيطة فقط وليست ترخيصاً محصناً ضد العبث؛ يمكن لمستخدم خبير استخراج السر أو تعديل التطبيق أو إعادة ضبط بيانات التجربة المحلية. حماية DPAPI للبيانات المحلية هي إجراء محلي بأفضل جهد وليست ضماناً أمنياً.</aside>
+    </section>
+    <p class="footer">توليد محلي عبر Web Crypto API — لا يتم إرسال رمز الجهاز أو المفتاح إلى أي خادم.</p>
+  </main>
+
+  <script>
+    'use strict';
+    // SECURITY: the client shares this salt with the app. This is obfuscation/checking, not tamper-proof licensing.
+    const ACTIVATION_SALT = 'ALTAJER_PRO_WAEL_2026';
+    const PRODUCT_TAG = 'ALTAJERPRO|1';
+    const machineInput = document.getElementById('machineCode');
+    const typeInput = document.getElementById('licenseType');
+    const keyInput = document.getElementById('activationKey');
+    const panel = document.getElementById('outputPanel');
+    const status = document.getElementById('status');
+    const encoder = new TextEncoder();
+
+    // Must match LicensingService.NormalizeMachineCode / TryNormalizeKey: strip non-ASCII alphanumerics, uppercase, then validate hex length.
+    function normalize(value, expectedLength) {
+      const compact = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (compact.length !== expectedLength || !/^[0-9A-F]+$/.test(compact)) return null;
+      return compact;
+    }
+
+    function toHex(bytes) {
+      return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    // Mirrors C#: HMAC-SHA256(UTF8(exact salt), UTF8("ALTAJERPRO|1|PLAN|16-digit machine code")).
+    async function createKey(machineCode, plan) {
+      const key = await crypto.subtle.importKey('raw', encoder.encode(ACTIVATION_SALT), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const message = `${PRODUCT_TAG}|${plan}|${machineCode}`;
+      return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(message)));
+    }
+
+    document.getElementById('generate').addEventListener('click', async () => {
+      panel.hidden = true;
+      const machineCode = normalize(machineInput.value, 16);
+      if (!machineCode) {
+        status.textContent = 'رمز الجهاز غير صالح. يجب أن يتكون من 16 رقماً/حرفاً سداسياً (0–9 و A–F).';
+        machineInput.focus();
+        return;
+      }
+      if (!globalThis.crypto?.subtle) {
+        status.textContent = 'تعذر تشغيل Web Crypto. افتح الملف في متصفح حديث ضمن سياق آمن.';
+        return;
+      }
+      const plan = typeInput.value;
+      try {
+        const generated = await createKey(machineCode, plan);
+        keyInput.value = generated;
+        document.getElementById('planLabel').textContent = plan === 'LIFETIME' ? 'ترخيص مدى الحياة' : 'ترخيص سنة واحدة';
+        panel.hidden = false;
+        status.textContent = 'تم إنشاء المفتاح محلياً. انسخه وأدخله في التطبيق.';
+      } catch (error) {
+        status.textContent = `تعذر إنشاء المفتاح: ${error.message || 'خطأ غير معروف'}`;
+      }
+    });
+
+    async function copyText(value, description) {
+      if (!value) { status.textContent = `لا يوجد ${description} لنسخه.`; return; }
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent = `تم نسخ ${description}.`;
+      } catch {
+        status.textContent = 'تعذر الوصول إلى الحافظة. حدد النص وانسخه يدوياً.';
+      }
+    }
+    document.getElementById('copyCode').addEventListener('click', () => copyText(machineInput.value.trim(), 'رمز الجهاز'));
+    document.getElementById('copyKey').addEventListener('click', () => copyText(keyInput.value, 'مفتاح التفعيل'));
+  </script>
+</body>
+</html>

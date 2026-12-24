@@ -1,0 +1,385 @@
+<Window x:Class="AlTajerPro.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AlTajerPro"
+        Title="AL-TAJER PRO | التاجر برو"
+        Width="1440" Height="900" MinWidth="1120" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CanvasBrush}"
+        FlowDirection="RightToLeft"
+        FontFamily="Cairo, Segoe UI, Tahoma">
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{x:Static local:MainWindow.NewInvoiceCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{x:Static local:MainWindow.SaveCommand}" />
+        <KeyBinding Key="P" Modifiers="Control" Command="{x:Static local:MainWindow.PrintCommand}" />
+        <KeyBinding Key="F" Modifiers="Control" Command="{x:Static local:MainWindow.SearchCommand}" />
+        <KeyBinding Key="I" Modifiers="Control+Shift" Command="{x:Static local:MainWindow.TogglePanelCommand}" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static local:MainWindow.NewInvoiceCommand}" Executed="NewInvoice_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.SaveCommand}" Executed="Save_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.PrintCommand}" Executed="Print_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.SearchCommand}" Executed="Search_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.TogglePanelCommand}" Executed="TogglePanel_Executed" />
+    </Window.CommandBindings>
+
+    <Grid FlowDirection="LeftToRight">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="70" />
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="29" />
+        </Grid.RowDefinitions>
+
+        <!-- Brand masthead -->
+        <Border Grid.Row="0" Background="{StaticResource BrandTealBrush}" Padding="18,0">
+            <Grid FlowDirection="RightToLeft">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="7" Background="#FFFFFF" Margin="0,0,12,0">
+                        <Grid>
+                            <TextBlock x:Name="StoreInitialText" Text="ت" Foreground="{StaticResource BrandTealBrush}" FontWeight="Bold" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image x:Name="StoreLogoImage" Stretch="Uniform" Margin="3" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="StoreNameText" Text="AL-TAJER PRO" Foreground="White" FontSize="21" FontWeight="Bold" />
+                        <TextBlock Text="نظام إدارة المبيعات والمخزون" Foreground="#D9EEF5" FontSize="12" Margin="0,1,0,0" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#20FFFFFF" CornerRadius="4" Padding="10,5" Margin="4">
+                        <TextBlock Text="الفرع الرئيسي  |  السنة المالية 2026" Foreground="White" FontSize="12" />
+                    </Border>
+                    <Border Background="#20FFFFFF" CornerRadius="4" Padding="10,5" Margin="4">
+                        <TextBlock Text="المستخدم: مدير النظام" Foreground="White" FontSize="12" />
+                    </Border>
+                    <Border x:Name="LicenseBadgeBorder" Background="#975B12" CornerRadius="4" Padding="10,5" Margin="4">
+                        <TextBlock x:Name="LicenseBadgeText" Text="جارٍ التحقق من الترخيص" Foreground="White" FontSize="12" />
+                    </Border>
+                    <Button Content="التفعيل" Click="Activation_Click" Background="#14566F" Foreground="White" BorderBrush="#78AABD" Padding="13,5" />
+                    <Button Content="خروج" Background="#14566F" Foreground="White" BorderBrush="#78AABD" Padding="13,5" Click="Exit_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Quick-access toolbar -->
+        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="10,4">
+            <DockPanel FlowDirection="RightToLeft" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="＋ فاتورة جديدة" Command="{x:Static local:MainWindow.NewInvoiceCommand}" Background="{StaticResource BrandTealBrush}" Foreground="White" BorderBrush="{StaticResource BrandTealBrush}" FontWeight="SemiBold" />
+                    <Button Content="حفظ  Ctrl+S" Command="{x:Static local:MainWindow.SaveCommand}" />
+                    <Button Content="طباعة  Ctrl+P" Command="{x:Static local:MainWindow.PrintCommand}" />
+                    <Button Content="بحث  Ctrl+F" Command="{x:Static local:MainWindow.SearchCommand}" />
+                    <Button Content="العملاء" Click="CustomersTab_Click" />
+                    <Button Content="الأصناف" Click="ItemsTab_Click" />
+                    <Button Content="اختيار صنف  F2" Click="QuickPicker_Click" />
+                    <Button Content="كشف النواقص" Click="Shortages_Click" />
+                    <Button Content="الإعدادات" Click="Settings_Click" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="المستند الحالي:" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,3,0" />
+                    <TextBlock Text="فاتورة مبيعات نقدية" Foreground="{StaticResource BrandTealBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Border Background="#EAF3F6" CornerRadius="3" Padding="8,3" Margin="15,0,2,0">
+                        <TextBlock Text="جاهز للعمل" Foreground="{StaticResource BrandTealBrush}" FontSize="12" />
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Workspace and collapsible information rail -->
+        <Grid Grid.Row="2" FlowDirection="LeftToRight" Margin="10,9,10,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="InfoColumn" Width="250" />
+                <ColumnDefinition Width="9" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="InfoPanel" Grid.Column="0" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="5" FlowDirection="RightToLeft">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12">
+                        <DockPanel Margin="0,2,0,10">
+                            <TextBlock Text="مركز المعلومات" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" />
+                            <Button DockPanel.Dock="Left" Content="⟨" ToolTip="إخفاء لوحة المعلومات (Ctrl+Shift+I)" Padding="8,2" MinHeight="26" Click="TogglePanelButton_Click" />
+                        </DockPanel>
+                        <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="0,10,0,8">
+                            <StackPanel>
+                                <TextBlock Text="التاريخ والوقت" FontWeight="Bold" FontSize="13" />
+                                <TextBlock x:Name="DateText" Text="الأربعاء، 23 ديسمبر 2026" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,1" />
+                                <TextBlock x:Name="ClockText" Text="08:52 ص" Foreground="{StaticResource BrandTealBrush}" FontWeight="SemiBold" />
+                                <TextBlock Text="الفترة: ديسمبر 2026" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="0,10,0,8">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="التنبيهات" FontWeight="Bold" FontSize="13" />
+                                    <Border x:Name="ShortageCountBadge" DockPanel.Dock="Left" Background="#FFF0D5" CornerRadius="9" Padding="7,1" Cursor="Hand" MouseLeftButtonUp="Shortages_Badge_Click">
+                                        <TextBlock x:Name="ShortageCountText" Text="0" Foreground="#9B5A00" FontSize="11" FontWeight="Bold" />
+                                    </Border>
+                                </DockPanel>
+                                <Button x:Name="ShortageAlertText" Content="•  0 صنف وصل حد الطلب" Foreground="#8A5C16" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Right" Click="Shortages_Click" />
+                                <TextBlock Text="•  2 فواتير مستحقة اليوم" Foreground="#8A5C16" Margin="0,2" FontSize="12" />
+                                <TextBlock Text="•  النسخة الاحتياطية: ناجحة" Foreground="#40815B" Margin="0,2" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="0,10,0,8">
+                            <StackPanel>
+                                <TextBlock Text="ملخص اليوم" FontWeight="Bold" FontSize="13" />
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="25" /><RowDefinition Height="25" /><RowDefinition Height="25" /></Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="فواتير المبيعات" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="18" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBlock Grid.Row="1" Text="إجمالي المبيعات" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="42,860.00" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBlock Grid.Row="2" Text="رصيد الصندوق" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="86,240.00" FontWeight="SemiBold" FontSize="12" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="0,10,0,6">
+                            <StackPanel>
+                                <TextBlock Text="الدعم والمساعدة" FontWeight="Bold" FontSize="13" />
+                                <TextBlock Text="فريق الدعم متاح لمساعدتك" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,5,0,4" />
+                                <Button Content="مركز المساعدة" HorizontalAlignment="Stretch" Click="Help_Click" />
+                                <TextBlock Text="تصميم وتنفيذ: م/ وائل الجمال" Foreground="#566873" FontSize="11" Margin="0,7,0,0" />
+                                <TextBlock Text="الدعم الفني: 01222355769" Foreground="#566873" FontSize="11" Margin="0,2,0,0" />
+                                <TextBlock Text="قاعدة البيانات: AlTajerPro.db" Foreground="#566873" FontSize="11" Margin="0,2,0,0" />
+                                <TextBlock Text="الإصدار 1.0.0  •  جميع الحقوق محفوظة" Foreground="#89969E" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Border Grid.Column="1" Background="Transparent" />
+
+            <TabControl x:Name="WorkspaceTabs" Grid.Column="2" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" FlowDirection="RightToLeft" SelectedIndex="0">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem">
+                        <Setter Property="FontFamily" Value="Cairo, Segoe UI, Tahoma" />
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="Padding" Value="18,8" />
+                        <Setter Property="MinWidth" Value="112" />
+                    </Style>
+                </TabControl.Resources>
+                <TabItem Header="فاتورة مبيعات">
+                    <Grid Background="{StaticResource CanvasBrush}" Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0" Margin="5,3,5,8">
+                            <StackPanel DockPanel.Dock="Right">
+                                <TextBlock Text="فاتورة مبيعات نقدية" FontSize="19" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" />
+                                <TextBlock Text="إدخال ومراجعة تفاصيل فاتورة البيع" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0" />
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="رقم الفاتورة" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,3,0" />
+                                <TextBlock x:Name="InvoiceNumberText" Text="SAL-2026-00482" FontWeight="Bold" Foreground="#24343E" VerticalAlignment="Center" />
+                                <Border Background="#E3F4EA" CornerRadius="3" Padding="8,3" Margin="12,0,0,0">
+                                    <TextBlock Text="مسودة" Foreground="#34704B" FontSize="12" />
+                                </Border>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="4" Padding="9" Margin="3,0,3,8">
+                            <Grid FlowDirection="RightToLeft">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.3*" /><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="1*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="34" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="العميل" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="3,0,3,1" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="المخزن" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="3,0,3,1" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="تاريخ الفاتورة" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="3,0,3,1" />
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="طريقة الدفع" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="3,0,3,1" />
+                                <TextBlock Grid.Row="0" Grid.Column="4" Text="مندوب المبيعات" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="3,0,3,1" />
+                                <ComboBox x:Name="CustomerCombo" Grid.Row="1" Grid.Column="0" SelectedIndex="0" SelectionChanged="CustomerCombo_SelectionChanged"><ComboBoxItem Content="عميل نقدي - 0001" /></ComboBox>
+                                <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="0"><ComboBoxItem Content="المخزن الرئيسي" /><ComboBoxItem Content="مخزن المعرض" /></ComboBox>
+                                <DatePicker x:Name="InvoiceDatePicker" Grid.Row="1" Grid.Column="2" SelectedDate="2026-12-23" Margin="2" />
+                                <ComboBox x:Name="PaymentMethodCombo" Grid.Row="1" Grid.Column="3" SelectedIndex="0"><ComboBoxItem Content="نقدي" /><ComboBoxItem Content="بطاقة" /><ComboBoxItem Content="آجل" /></ComboBox>
+                                <ComboBox Grid.Row="1" Grid.Column="4" SelectedIndex="0"><ComboBoxItem Content="أحمد محمد" /><ComboBoxItem Content="بدون مندوب" /></ComboBox>
+                                <TextBox x:Name="ItemSearchBox" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Margin="2,7,2,2" MinHeight="36" ToolTip="اكتب اسم الصنف أو الباركود للبحث الفوري" TextChanged="ItemSearchBox_TextChanged" KeyDown="ItemSearchBox_KeyDown" />
+                                <Popup x:Name="ItemSuggestionsPopup" PlacementTarget="{Binding ElementName=ItemSearchBox}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" IsOpen="False">
+                                    <Border Background="White" BorderBrush="#1A6B8A" BorderThickness="1" CornerRadius="3" Width="620" MaxHeight="280">
+                                        <ListBox x:Name="ItemSuggestionList" DisplayMemberPath="Display" SelectionChanged="ItemSuggestionList_SelectionChanged" MouseDoubleClick="ItemSuggestionList_MouseDoubleClick" MaxHeight="275" />
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="QuickItemsContainer" Grid.Row="3" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="4" Padding="5" Margin="3,0,3,6">
+                            <DockPanel FlowDirection="RightToLeft">
+                                <Button Content="اختيار سريع (F2)" Click="QuickPicker_Click" DockPanel.Dock="Right" />
+                                <WrapPanel x:Name="QuickItemsPanel" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Row="4" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="4" Margin="3,0,3,8">
+                            <DataGrid x:Name="InvoiceGrid" ItemsSource="{Binding InvoiceLines, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="False"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0"
+                                      AlternatingRowBackground="#FAFBFC" Background="White" BorderThickness="0"
+                                      SelectionMode="Single" SelectionUnit="FullRow" FlowDirection="RightToLeft"
+                                      FontSize="13" RowHeight="37" ColumnHeaderHeight="36" PreviewKeyDown="InvoiceGrid_PreviewKeyDown"
+                                      HorizontalGridLinesBrush="#E8EDF0">
+                                <DataGrid.Resources>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#EAF0F3" />
+                                        <Setter Property="Foreground" Value="#43545F" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Padding" Value="8,5" />
+                                        <Setter Property="BorderBrush" Value="#DCE3E8" />
+                                    </Style>
+                                    <Style TargetType="DataGridRow">
+                                        <Setter Property="Background" Value="White" />
+                                        <Setter Property="BorderBrush" Value="#EEF1F3" />
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource BrandCyanBrush}" /><Setter Property="Foreground" Value="#153E50" /></Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#EAF7FA" /></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.Resources>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="م" Binding="{Binding Number}" Width="45" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="كود الصنف" Binding="{Binding Code, UpdateSourceTrigger=PropertyChanged}" Width="105" />
+                                    <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="125" />
+                                    <DataGridTextColumn Header="اسم الصنف / الوصف" Binding="{Binding ProductName, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="190" />
+                                    <DataGridTextColumn Header="الوحدة" Binding="{Binding Unit}" Width="85" />
+                                    <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="90" />
+                                    <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="105" />
+                                    <DataGridTextColumn Header="الخصم" Binding="{Binding Discount, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="90" />
+                                    <DataGridTextColumn Header="المتاح" Binding="{Binding AvailableQuantity, StringFormat=N2}" Width="90" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N2}" Width="115" IsReadOnly="True" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+
+                        <Grid Grid.Row="5" Margin="3,0,3,2">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="350" /></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Bottom" FlowDirection="RightToLeft">
+                                <Button Content="＋ إضافة صنف" Click="AddLine_Click" Background="#E7F3F7" Foreground="{StaticResource BrandTealBrush}" BorderBrush="#B9D7E1" />
+                                <Button Content="− حذف السطر" Click="RemoveLine_Click" />
+                                <Button x:Name="InvoiceNotesButton" Content="ملاحظات" Click="Notes_Click" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="4" Padding="10,7">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="31" /><RowDefinition Height="25" /><RowDefinition Height="32" /><RowDefinition Height="25" /></Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="الإجمالي قبل الخصم" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="SubtotalText" Grid.Row="0" Grid.Column="1" Text="0.00" FontSize="12" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="DiscountLabelText" Grid.Row="1" Text="الخصم" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="DiscountTotalText" Grid.Row="1" Grid.Column="1" Text="0.00" FontSize="12" />
+                                    <Border Grid.Row="2" Grid.ColumnSpan="2" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="0,5,0,0">
+                                        <DockPanel>
+                                            <TextBlock Text="الصافي المستحق" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" FontSize="15" />
+                                            <TextBlock x:Name="GrandTotalText" DockPanel.Dock="Left" Text="0.00 ج.م" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" FontSize="15" />
+                                        </DockPanel>
+                                    </Border>
+                                    <TextBlock Grid.Row="3" Text="الرصيد السابق" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="PreviousBalanceText" Grid.Row="3" Grid.Column="1" Text="0.00 ج.م" FontSize="12" />
+                                    <TextBlock Grid.Row="4" Text="المدفوع" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBox x:Name="PaidAmountBox" Grid.Row="4" Grid.Column="1" Text="0" TextChanged="PaidAmount_TextChanged" MinHeight="28" Padding="4" />
+                                    <TextBlock Grid.Row="5" Text="المتبقي" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                                    <TextBlock x:Name="RemainingText" Grid.Row="5" Grid.Column="1" Text="0.00 ج.م" FontWeight="Bold" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,44,0,0" FlowDirection="RightToLeft">
+                                <Button Content="حفظ الفاتورة  Ctrl+S" Command="{x:Static local:MainWindow.SaveCommand}" Background="{StaticResource BrandTealBrush}" Foreground="White" BorderBrush="{StaticResource BrandTealBrush}" FontWeight="SemiBold" Padding="17,7" />
+                                <Button Content="حفظ وطباعة" Click="SavePrint_Click" />
+                                <Button Content="إلغاء" Click="Cancel_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="المشتريات">
+                    <Grid Background="White" Margin="18">
+                        <StackPanel VerticalAlignment="Top">
+                            <TextBlock Text="إدارة المشتريات" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" />
+                            <TextBlock Text="مساحة عمل المشتريات متاحة للتوسعة. استخدم شريط الأدوات للعودة إلى الفاتورة أو انتقل إلى التبويبات الأخرى." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <Button Content="إنشاء فاتورة شراء" HorizontalAlignment="Right" Margin="0,18,0,0" Click="Placeholder_Click" />
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="العملاء" x:Name="CustomersTab">
+                    <Grid Background="White" Margin="18">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock Text="دليل العملاء" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" />
+                                <Button DockPanel.Dock="Left" Content="＋ عميل جديد" Click="NewCustomer_Click" />
+                            </DockPanel>
+                            <TextBox x:Name="CustomerSearchBox" Width="280" HorizontalAlignment="Right" Margin="0,12,0,8" ToolTip="ابحث باسم العميل أو رقمه" TextChanged="CustomerSearchBox_TextChanged" />
+                            <DataGrid ItemsSource="{Binding Customers, RelativeSource={RelativeSource AncestorType=Window}}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Height="300" HeadersVisibility="Column" RowHeaderWidth="0" FlowDirection="RightToLeft">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="رقم العميل" Binding="{Binding Code}" Width="120" />
+                                    <DataGridTextColumn Header="اسم العميل" Binding="{Binding Name}" Width="*" />
+                                    <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="170" />
+                                    <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance}" Width="150" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="الأصناف" x:Name="ItemsTab">
+                    <Grid Background="White" Margin="18">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <DockPanel>
+                                    <TextBlock Text="دليل الأصناف والمخزون" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" VerticalAlignment="Center" />
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                        <Button Content="＋ صنف جديد" Click="NewItem_Click" />
+                                        <Button Content="تعديل المحدد" Click="EditItem_Click" />
+                                        <Button Content="تحديث" Click="RefreshItems_Click" />
+                                        <Button Content="كشف النواقص" Click="Shortages_Click" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBox x:Name="ItemCatalogSearchBox" MinHeight="36" Margin="2,10,2,8" ToolTip="بحث بالاسم أو الكود أو الباركود" TextChanged="ItemCatalogSearchBox_TextChanged" />
+                            </StackPanel>
+                            <DataGrid x:Name="ItemsCatalogGrid" ItemsSource="{Binding CatalogItems, RelativeSource={RelativeSource AncestorType=Window}}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" RowHeaderWidth="0" FlowDirection="RightToLeft" AlternatingRowBackground="#FAFBFC">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="الكود" Binding="{Binding Sku}" Width="100" />
+                                    <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="130" />
+                                    <DataGridTextColumn Header="اسم الصنف" Binding="{Binding Name}" Width="*" MinWidth="170" />
+                                    <DataGridTextColumn Header="الشراء" Binding="{Binding Cost, StringFormat=N2}" Width="85" />
+                                    <DataGridTextColumn Header="سعر القطعة" Binding="{Binding SellingPrice, StringFormat=N2}" Width="95" />
+                                    <DataGridTextColumn Header="سعر الدستة" Binding="{Binding DozenPrice, StringFormat=N2}" Width="95" />
+                                    <DataGridTextColumn Header="المخزون" Binding="{Binding Stock, StringFormat=N2}" Width="85" />
+                                    <DataGridTextColumn Header="حد الطلب" Binding="{Binding ReorderLevel, StringFormat=N2}" Width="85" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="التقارير">
+                    <Grid Background="White" Margin="18">
+                        <StackPanel>
+                            <TextBlock Text="التقارير" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" />
+                            <TextBlock Text="ملخص سريع للأداء المالي والتشغيلي." Foreground="{StaticResource MutedBrush}" Margin="0,7,0,14" />
+                            <UniformGrid Columns="3" Rows="1">
+                                <Border Background="#F1F7F9" Padding="16" Margin="4" CornerRadius="4"><StackPanel><TextBlock Text="مبيعات اليوم" Foreground="{StaticResource MutedBrush}" /><TextBlock Text="42,860.00 ج.م" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" Margin="0,6,0,0" /></StackPanel></Border>
+                                <Border Background="#F1F7F9" Padding="16" Margin="4" CornerRadius="4"><StackPanel><TextBlock Text="فواتير اليوم" Foreground="{StaticResource MutedBrush}" /><TextBlock Text="18" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" Margin="0,6,0,0" /></StackPanel></Border>
+                                <Border Background="#F1F7F9" Padding="16" Margin="4" CornerRadius="4"><StackPanel><TextBlock Text="صافي الربح التقديري" Foreground="{StaticResource MutedBrush}" /><TextBlock Text="8,420.00 ج.م" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrandTealBrush}" Margin="0,6,0,0" /></StackPanel></Border>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <!-- Bottom status strip -->
+        <Border Grid.Row="3" Background="#E9EEF1" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="10,0">
+            <DockPanel FlowDirection="RightToLeft">
+                <TextBlock Text="● متصل" Foreground="#39805A" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusText" Text="النظام جاهز  •  آخر مزامنة: اليوم 08:45 ص" Foreground="#5E6E77" FontSize="11" VerticalAlignment="Center" Margin="14,0,0,0" />
+                <TextBlock DockPanel.Dock="Left" Text="AL-TAJER PRO  |  الإصدار 1.0.0" Foreground="#77858D" FontSize="11" VerticalAlignment="Center" />
+                <TextBlock DockPanel.Dock="Left" Text="Ctrl+N فاتورة جديدة   Ctrl+S حفظ   Ctrl+P طباعة" Foreground="#77858D" FontSize="10" VerticalAlignment="Center" Margin="0,0,20,0" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

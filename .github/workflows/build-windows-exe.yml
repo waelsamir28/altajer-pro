@@ -1,0 +1,41 @@
+name: Build Windows executable
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish WPF x64 single-file executable
+        run: >-
+          dotnet publish AlTajerPro.csproj
+          --configuration Release
+          --framework net8.0-windows
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:PublishReadyToRun=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish
+
+      - name: Upload AlTajerPro.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlTajerPro.exe
+          path: publish/AlTajerPro.exe
+          if-no-files-found: error
