@@ -34,6 +34,10 @@ public sealed class DatabaseInitializer
         {
             if (_initialized) return;
 
+            // Self-heal before trusting any existing database: if the file is
+            // corrupt we quarantine it so a fresh, valid database is created below.
+            await EnsureDatabaseIsHealthyAsync(cancellationToken).ConfigureAwait(false);
+
             await using var connection = new SqliteConnection(ConnectionString);
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
             await using (var wal = connection.CreateCommand())
@@ -81,6 +85,77 @@ public sealed class DatabaseInitializer
         {
             await connection.DisposeAsync().ConfigureAwait(false);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Verifies a pre-existing database is readable and internally consistent. When the
+    /// file exists but fails an integrity check it is moved aside (quarantined) so the
+    /// initialization below creates a clean database. This gives the app a self-repair
+    /// path on launch without user intervention.
+    /// </summary>
+    private async Task EnsureDatabaseIsHealthyAsync(CancellationToken cancellationToken)
+    {
+        if (!File.Exists(DatabasePath))
+            return; // Nothing to validate; the schema step will create it.
+
+        var healthConnectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = DatabasePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            ForeignKeys = false
+        }.ToString();
+
+        bool healthy;
+        try
+        {
+            await using var connection = new SqliteConnection(healthConnectionString);
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            var result = await connection.ExecuteScalarAsync<string>(new CommandDefinition(
+                "PRAGMA integrity_check(1);", cancellationToken: cancellationToken)).ConfigureAwait(false);
+            healthy = string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (SqliteException)
+        {
+            healthy = false;
+        }
+        catch (IOException)
+        {
+            healthy = false;
+        }
+
+        if (healthy)
+            return;
+
+        QuarantineCorruptDatabase();
+    }
+
+    /// <summary>
+    /// Moves a corrupt database and its write-ahead sidecars to a timestamped
+    /// ".corrupt" file so the original path becomes reusable for a fresh database.
+    /// The quarantined file is kept for manual recovery.
+    /// </summary>
+    private void QuarantineCorruptDatabase()
+    {
+        try
+        {
+            var directory = Path.GetDirectoryName(DatabasePath)!;
+            var stamp = DateTime.Now.ToString("yyyyMMddHHmmss");
+            var baseName = Path.GetFileNameWithoutExtension(DatabasePath);
+            var extension = Path.GetExtension(DatabasePath);
+            foreach (var sidecar in new[] { DatabasePath, DatabasePath + "-wal", DatabasePath + "-shm" })
+            {
+                if (!File.Exists(sidecar))
+                    continue;
+                var target = sidecar == DatabasePath
+                    ? Path.Combine(directory, $"{baseName}.corrupt.{stamp}{extension}")
+                    : sidecar + $".corrupt.{stamp}";
+                File.Move(sidecar, target, overwrite: true);
+            }
+        }
+        catch
+        {
+            // If quarantine fails we still proceed; the open below will surface a clear error.
         }
     }
 

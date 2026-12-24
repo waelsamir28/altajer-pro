@@ -1,4 +1,4 @@
-name: Build Windows executable
+name: Build Windows installer
 
 on:
   push:
@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  publish-windows:
+  build-installer:
     runs-on: windows-latest
     steps:
       - name: Check out repository
@@ -33,9 +33,24 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           -o publish
 
-      - name: Upload AlTajerPro.exe artifact
-        uses: actions/upload-artifact@v4
+      - name: Install Inno Setup
+        uses: jrsoftware/setup-inno-setup@v1
+
+      - name: Build installer
+        run: iscc installer/AlTajerPro.iss
+
+      - name: Create GitHub release with installer
+        uses: softprops/action-gh-release@v2
         with:
-          name: AlTajerPro.exe
-          path: publish/AlTajerPro.exe
-          if-no-files-found: error
+          tag_name: installer-${{ github.run_number }}
+          name: AlTajer Pro Setup ${{ github.run_number }}
+          body: |
+            AlTajer Pro (التاجر برو) — Windows installer.
+
+            - Self-contained, single-file .NET 8 executable (no .NET install required).
+            - Embedded SQLite database, auto-created and auto-repaired on launch.
+            - Start Menu + optional Desktop shortcuts; built-in Repair/Modify/Uninstall.
+          files: installer/Output/AlTajerPro-Setup-*.exe
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
