@@ -111,9 +111,10 @@ public sealed class DatabaseInitializer
         {
             await using var connection = new SqliteConnection(healthConnectionString);
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-            var result = await connection.ExecuteScalarAsync<string>(new CommandDefinition(
-                "PRAGMA integrity_check(1);", cancellationToken: cancellationToken)).ConfigureAwait(false);
-            healthy = string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA integrity_check(1);";
+            var result = await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
+            healthy = string.Equals(result as string, "ok", StringComparison.OrdinalIgnoreCase);
         }
         catch (SqliteException)
         {
